@@ -84,22 +84,42 @@ def _reconstruct(visited, goal):
     return moves
 
 
-def render(state):
-    """Return the 6x7 matrix for `state` as text: a 1 at each block's slot."""
+def render(state, prev_state=None, primary=None, dragged=(), key=None):
+    """Return the labeled 6x7 board for `state` as text.
+
+    prev_state : state before this move — used to mark previous positions with P.
+    primary    : 0-indexed activated block (gets '>>' marker and key label).
+    dragged    : set of 0-indexed blocks dragged along (get '~~' marker).
+    key        : 'A key' or 'D key', embedded in the primary block's label.
+    """
+    moved = (set(dragged) | {primary}) if primary is not None else set()
     rows = []
-    for pos in state:
-        cells = ["1" if slot == pos else "0"
-                 for slot in range(MIN_SLOT, MAX_SLOT + 1)]
-        rows.append("  ".join(cells))
+    for i, pos in enumerate(state):
+        prev_pos = prev_state[i] if prev_state else None
+        cells = []
+        for slot in range(MIN_SLOT, MAX_SLOT + 1):
+            if slot == pos:
+                cells.append("C")
+            elif i in moved and prev_pos is not None and slot == prev_pos and prev_pos != pos:
+                cells.append("P")
+            else:
+                cells.append("-")
+        if i == primary:
+            marker = ">>"
+            label = f"Block {i + 1} [{key}]:"
+        elif i in dragged:
+            marker = "~~"
+            label = f"Block {i + 1}:"
+        else:
+            marker = "  "
+            label = f"Block {i + 1}:"
+        rows.append(f"{marker} {label:<16}  {'  '.join(cells)}")
     return "\n".join(rows)
 
 
 def print_solution(initial, coupling, moves):
     """Print the start configuration, then each move and the board after it."""
     initial = tuple(initial)
-    print("C(0):")
-    print(render(initial))
-    print()
 
     if moves is None:
         print("No solution exists.")
@@ -108,13 +128,19 @@ def print_solution(initial, coupling, moves):
         print("Already solved.")
         return
 
+    key_name = {+1: "A key", -1: "D key"}
+
+    print("C(0):")
+    print(render(initial))
+    print()
+
     state = initial
     for t, (block, direction) in enumerate(moves, start=1):
+        prev_state = state
+        dragged = {j for j in range(N_BLOCKS) if j != block and coupling[block][j] != 0}
         state = apply_move(state, coupling, block, direction)
-        key = "A key" if direction == +1 else "D key"
-        print(f"Move {t}: block {block + 1} -> press the {key}")
-        print(f"C({t}):")
-        print(render(state))
+        print(f"Move {t} / C({t}):")
+        print(render(state, prev_state=prev_state, primary=block, dragged=dragged, key=key_name[direction]))
         print()
 
     print(f"Solved in {len(moves)} moves.")
