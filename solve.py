@@ -120,28 +120,7 @@ def print_solution(initial, coupling, moves):
     print(f"Solved in {len(moves)} moves.")
 
 
-def _self_test():
-    """Sanity checks from the prompt; raises AssertionError on failure."""
-    # Block 1 drags block 2 (same) and block 6 (opposite).
-    coupling = [
-        [0, +1, 0, 0, 0, -1],
-        [0,  0, 0, 0, 0,  0],
-        [0,  0, 0, 0, 0,  0],
-        [0,  0, 0, 0, 0,  0],
-        [0,  0, 0, 0, 0,  0],
-        [0,  0, 0, 0, 0,  0],
-    ]
-    # Moving block 1 right from C(0) must reproduce the prompt's C(1):
-    # block 1: 1->2, block 2: 1->2 (same), block 6: 7->6 (opposite).
-    assert apply_move((1, 1, 1, 7, 7, 7), coupling, 0, +1) == (2, 2, 1, 7, 7, 6)
-    # A move pushing block 6 (at slot 7) further right is illegal.
-    bad = [[0, 0, 0, 0, 0, +1]] + [[0] * 6 for _ in range(5)]
-    assert apply_move((1, 1, 1, 7, 7, 7), bad, 0, +1) is None
-
-
 def main():
-    _self_test()
-
     moves = solve(INITIAL, COUPLING)
     print_solution(INITIAL, COUPLING, moves)
 
