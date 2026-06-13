@@ -115,8 +115,8 @@ def print_solution(initial, coupling, moves):
     state = initial
     for t, (block, direction) in enumerate(moves, start=1):
         state = apply_move(state, coupling, block, direction)
-        label = "right" if direction == +1 else "left"
-        print(f"Move {t}: block {block + 1} -> {label}")
+        key = "A key" if direction == +1 else "D key"
+        print(f"Move {t}: block {block + 1} -> press the {key}")
         print(f"C({t}):")
         print(render(state))
         print()
@@ -146,18 +146,18 @@ def _self_test():
 def main():
     _self_test()
 
-    initial = (1, 1, 1, 7, 7, 7)
+    initial = (1, 2, 3, 1, 6, 5)
 
     # SAMPLE coupling matrix -- replace with the puzzle's real relationships.
     # Row i = effect of activating block (i+1) on every block; +1 same, -1
     # opposite, 0 none. Diagonal is ignored (activated block always moves).
     coupling = [
-        [0, +1,  0,  0,  0, -1],  # block 1 drags block 2 (same), block 6 (opp)
-        [0,  0, +1,  0,  0,  0],  # block 2 drags block 3 (same)
-        [0,  0,  0, +1,  0,  0],  # block 3 drags block 4 (same)
-        [0,  0,  0,  0, +1,  0],  # block 4 drags block 5 (same)
-        [0,  0,  0,  0,  0, +1],  # block 5 drags block 6 (same)
-        [+1, 0,  0,  0,  0,  0],  # block 6 drags block 1 (same)
+        [ 0,  0, +1,  0,  0,  0],
+        [-1,  0,  0,  0, +1,  0],
+        [+1,  0,  0,  0, +1,  0],
+        [-1,  0,  0,  0,  0,  0],
+        [-1,  0, +1,  0,  0, -1],
+        [ 0,  0, -1,  0,  0,  0],
     ]
 
     moves = solve(initial, coupling)
