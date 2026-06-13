@@ -15,11 +15,7 @@ BFS over the (at most 7**6) states yields a minimum-length solution.
 
 from collections import deque
 
-N_BLOCKS = 6
-MIN_SLOT = 1
-MAX_SLOT = 7
-CENTER = 4
-GOAL = (CENTER,) * N_BLOCKS
+from config import COUPLING, GOAL, INITIAL, MAX_SLOT, MIN_SLOT, N_BLOCKS
 
 
 def apply_move(state, coupling, block, direction):
@@ -146,22 +142,8 @@ def _self_test():
 def main():
     _self_test()
 
-    initial = (1, 2, 3, 1, 6, 5)
-
-    # SAMPLE coupling matrix -- replace with the puzzle's real relationships.
-    # Row i = effect of activating block (i+1) on every block; +1 same, -1
-    # opposite, 0 none. Diagonal is ignored (activated block always moves).
-    coupling = [
-        [ 0,  0, +1,  0,  0,  0],
-        [-1,  0,  0,  0, +1,  0],
-        [+1,  0,  0,  0, +1,  0],
-        [-1,  0,  0,  0,  0,  0],
-        [-1,  0, +1,  0,  0, -1],
-        [ 0,  0, -1,  0,  0,  0],
-    ]
-
-    moves = solve(initial, coupling)
-    print_solution(initial, coupling, moves)
+    moves = solve(INITIAL, COUPLING)
+    print_solution(INITIAL, COUPLING, moves)
 
 
 if __name__ == "__main__":
